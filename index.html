@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>短冊写真アップロード</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: sans-serif;
+      /* 画面外側の余白をギリギリまで小さく */
+      padding: 10px;
+      max-width: 500px;
+      margin: 0 auto;
+      background: #f9f9f9;
+    }
+
+    .banner-container {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .banner-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .container {
+      background: #fff;
+      /* 白い枠内の余白も少しスリムに調整 */
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #333;
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+    
+    p {
+      margin-top: 0;
+      font-size: 0.95rem;
+    }
+
+    input[type="file"] {
+      margin: 15px 0;
+      width: 100%;
+    }
+
+    button {
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    button:disabled {
+      background: #ccc;
+    }
+
+    #msg {
+      margin-top: 15px;
+      font-weight: bold;
+      color: #1a73e8;
+      word-break: break-all;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="banner-container">
+    <img src="https://lh3.googleusercontent.com/d/1zF-FJUo5YL_FhH9gYQ651URr6wTc96iK" alt="宇宙ポストバナー" class="banner-img">
+  </div>
+  <div class="container">
+    <h2>📸 短冊写真アップロード</h2>
+    <p>送信する写真を選択してください。</p>
+    <input type="file" id="photoFile" accept="image/*">
+    <button id="submitBtn" onclick="startUpload()">写真を送信する</button>
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    function startUpload() {
+      const fileInput = document.getElementById('photoFile');
+      const msgDiv = document.getElementById('msg');
+      const btn = document.getElementById('submitBtn');
+      
+      if (fileInput.files.length === 0) {
+        msgDiv.innerText = "🚨 写真を選択してください。";
+        return;
+      }
+      
+      const file = fileInput.files[0];
+      btn.disabled = true;
+      msgDiv.innerText = "⏳ アップロード中...";
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        fetch('https://script.google.com/macros/s/AKfycbyXgUq7yH2eychYyQAl5fREg2ie-MSCcFX7kxr_w4u9BNZRwjc3_z5Qyb-zCTS3H4vhww/exec', {
+          method: 'POST',
+          body: JSON.stringify({
+            fileData: e.target.result,
+            fileName: file.name
+          })
+        })
+        .then(res => res.json())
+        .then(data => {
+          msgDiv.innerText = data.message;
+          fileInput.value = "";
+          btn.disabled = false;
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
