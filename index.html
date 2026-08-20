@@ -93,39 +93,48 @@
     <div id="msg"></div>
   </div>
 
-  <script>
-    function startUpload() {
-      const fileInput = document.getElementById('photoFile');
-      const msgDiv = document.getElementById('msg');
-      const btn = document.getElementById('submitBtn');
-      
-      if (fileInput.files.length === 0) {
-        msgDiv.innerText = "🚨 写真を選択してください。";
-        return;
-      }
-      
-      const file = fileInput.files[0];
-      btn.disabled = true;
-      msgDiv.innerText = "⏳ アップロード中...";
-      
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        fetch('https://script.google.com/macros/s/AKfycbyXgUq7yH2eychYyQAl5fREg2ie-MSCcFX7kxr_w4u9BNZRwjc3_z5Qyb-zCTS3H4vhww/exec', {
-          method: 'POST',
-          body: JSON.stringify({
-            fileData: e.target.result,
-            fileName: file.name
-          })
-        })
-        .then(res => res.json())
-        .then(data => {
-          msgDiv.innerText = data.message;
-          fileInput.value = "";
-          btn.disabled = false;
-        });
-      };
-      reader.readAsDataURL(file);
+<script>
+  function startUpload() {
+    const fileInput = document.getElementById('photoFile');
+    const msgDiv = document.getElementById('msg');
+    const btn = document.getElementById('submitBtn');
+    
+    if (fileInput.files.length === 0) {
+      msgDiv.innerText = "🚨 写真を選択してください。";
+      return;
     }
-  </script>
+    
+    const file = fileInput.files[0];
+    btn.disabled = true;
+    msgDiv.innerText = "⏳ アップロード中...";
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      // ↓【必須】デプロイしたGASの「/exec」で終わるURLに差し替えてください
+      const gasUrl = "https://script.google.com/macros/s/AKfycby7OTw6SgGhGSMeoeHLBXGw4DPHq9VYHf7e7DEZIKiBJ_6y3ELKgTt1TJoGZAi4tfffkA/exec";
+
+      fetch(gasUrl, {
+        method: 'POST',
+        // CORSエラーを防ぐため 'text/plain' に指定します
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          fileData: e.target.result,
+          fileName: file.name
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        msgDiv.innerText = data.message;
+        fileInput.value = "";
+        btn.disabled = false;
+      })
+      .catch(err => {
+        msgDiv.innerText = "❌ 通信エラーが発生しました。";
+        btn.disabled = false;
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+</script>
 </body>
 </html>
